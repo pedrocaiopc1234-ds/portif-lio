@@ -106,3 +106,85 @@ Arquivo analisado: `WA_Fn-UseC_-Telco-Customer-Churn.csv`
 | --- | --- | --- | --- | --- | --- |
 | 7043 | 1869 | 0 | 0 | 0 | 11 |
 
+## 06_visualization_queries.sql
+
+| churn | customers |
+| --- | --- |
+| No | 5174 |
+| Yes | 1869 |
+
+| contract | customers | churned | churn_rate |
+| --- | --- | --- | --- |
+| Month-to-month | 3875 | 1655 | 0.4270967741935484 |
+| One year | 1473 | 166 | 0.11269517990495587 |
+| Two year | 1695 | 48 | 0.02831858407079646 |
+
+| tenure_band | customers | churned | churn_rate |
+| --- | --- | --- | --- |
+| 00-06 meses | 1481 | 784 | 0.5293720459149224 |
+| 07-12 meses | 705 | 253 | 0.3588652482269504 |
+| 13-24 meses | 1024 | 294 | 0.287109375 |
+| 25-48 meses | 1594 | 325 | 0.2038895859473024 |
+| 49+ meses | 2239 | 213 | 0.09513175524787852 |
+
+| payment_method | customers | churned | churn_rate |
+| --- | --- | --- | --- |
+| Electronic check | 2365 | 1071 | 0.4528541226215645 |
+| Mailed check | 1612 | 308 | 0.19106699751861042 |
+| Bank transfer (automatic) | 1544 | 258 | 0.16709844559585493 |
+| Credit card (automatic) | 1522 | 232 | 0.15243101182654403 |
+
+| churn | customers | mean_tenure_months | mean_monthly_charges | mean_total_charges |
+| --- | --- | --- | --- | --- |
+| No | 5174 | 37.56996521066873 | 61.26512369540008 | 2549.911441824507 |
+| Yes | 1869 | 17.979133226324237 | 74.44133226324237 | 1531.7960941680042 |
+
+| charge_band | churn | customers | churned | churn_rate |
+| --- | --- | --- | --- | --- |
+| Menos de 35 | No | 1543 | 0 | 0.0 |
+| Menos de 35 | Yes | 188 | 188 | 1.0 |
+| 35 a 69,99 | No | 1314 | 0 | 0.0 |
+| 35 a 69,99 | Yes | 407 | 407 | 1.0 |
+| 70 a 99,99 | No | 1666 | 0 | 0.0 |
+| 70 a 99,99 | Yes | 1017 | 1017 | 1.0 |
+| 100 ou mais | No | 651 | 0 | 0.0 |
+| 100 ou mais | Yes | 257 | 257 | 1.0 |
+
+## 07_uncertainty_and_interactions.sql
+
+| contract | customers | churned | churn_rate_pct | wilson_95_lower_pct | wilson_95_upper_pct |
+| --- | --- | --- | --- | --- | --- |
+| Month-to-month | 3875 | 1655 | 42.71 | 41.16 | 44.27 |
+| One year | 1473 | 166 | 11.27 | 9.75 | 12.99 |
+| Two year | 1695 | 48 | 2.83 | 2.14 | 3.73 |
+
+| n_monthly | n_two_year | risk_difference_pp | approx_95_lower_pp | approx_95_upper_pp |
+| --- | --- | --- | --- | --- |
+| 3875 | 1695 | 39.88 | 38.13 | 41.62 |
+
+| contract | tenure_band | customers | churned | churn_rate_pct | sample_note |
+| --- | --- | --- | --- | --- | --- |
+| Month-to-month | 00-06 meses | 1413 | 780 | 55.2 | n >= 30 |
+| Month-to-month | 07-12 meses | 581 | 244 | 42.0 | n >= 30 |
+| Month-to-month | 13-24 meses | 737 | 278 | 37.72 | n >= 30 |
+| Month-to-month | 25-48 meses | 802 | 264 | 32.92 | n >= 30 |
+| Month-to-month | 49+ meses | 342 | 89 | 26.02 | n >= 30 |
+| One year | 00-06 meses | 39 | 4 | 10.26 | n >= 30 |
+| One year | 07-12 meses | 85 | 9 | 10.59 | n >= 30 |
+| One year | 13-24 meses | 197 | 16 | 8.12 | n >= 30 |
+| One year | 25-48 meses | 518 | 55 | 10.62 | n >= 30 |
+| One year | 49+ meses | 634 | 82 | 12.93 | n >= 30 |
+| Two year | 00-06 meses | 29 | 0 | 0.0 | small sample: interpret cautiously |
+| Two year | 07-12 meses | 39 | 0 | 0.0 | n >= 30 |
+| Two year | 13-24 meses | 90 | 0 | 0.0 | n >= 30 |
+| Two year | 25-48 meses | 274 | 6 | 2.19 | n >= 30 |
+| Two year | 49+ meses | 1263 | 42 | 3.33 | n >= 30 |
+
+| internet_service | tech_support | customers | churned | churn_rate_pct | sample_note |
+| --- | --- | --- | --- | --- | --- |
+| DSL | No | 1243 | 345 | 27.76 | n >= 30 |
+| DSL | Yes | 1178 | 114 | 9.68 | n >= 30 |
+| Fiber optic | No | 2230 | 1101 | 49.37 | n >= 30 |
+| Fiber optic | Yes | 866 | 196 | 22.63 | n >= 30 |
+| No | No internet service | 1526 | 113 | 7.4 | n >= 30 |
+

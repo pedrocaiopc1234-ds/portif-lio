@@ -2,3 +2,4 @@ churn.db
 data/raw/*.csv
 __pycache__/
 *.py[cod]
+models/*.joblib

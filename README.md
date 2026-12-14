@@ -6,9 +6,9 @@ Projetos aplicados em análise de dados e ciência de dados.
 
 ### Análise de churn de clientes em telecomunicações
 
-EDA e pré-tratamento em SQL/SQLite, com investigação de associações, verificações de redundância e visualizações derivadas de consultas SQL.
+EDA em SQL/SQLite, pré-tratamento, interações com intervalos de confiança, comparação de classificadores, tuning e avaliação com prioridade ao recall. A documentação destaca a limitação temporal desta base estática.
 
 - [README detalhado do projeto](projetos/churn/README.md)
-- [Painel gráfico da EDA](projetos/churn/results/figures/eda_overview.png)
-- Tecnologias: SQL, SQLite, Python e Matplotlib
-- Status: EDA concluída; comparação de modelos de classificação é uma próxima etapa.
+- [Painel da EDA](projetos/churn/results/figures/eda_overview.png)
+- [Avaliação do modelo](projetos/churn/results/model_evaluation.md)
+- Tecnologias: SQL, SQLite, Python, scikit-learn e Matplotlib
