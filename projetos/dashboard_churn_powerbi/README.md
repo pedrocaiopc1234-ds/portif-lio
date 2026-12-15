@@ -6,6 +6,8 @@ Projeto independente de BI para explorar a base Telco Customer Churn. O foco é 
 
 ![Preview de referência do dashboard](docs/dashboard_preview.png)
 
+![Preview do explorador de segmentos](docs/segment_explorer_preview.png)
+
 ## Pergunta de negócio
 
 Quais segmentos concentram mais clientes e churn observado, e quais devem ser investigados primeiro pela equipe de retenção?
@@ -19,24 +21,20 @@ O dashboard não prova causas do cancelamento e não estima receita recuperável
 - **Taxa de churn observada:** churners observados divididos por clientes.
 - **Mensalidade média:** média da cobrança mensal no recorte, na unidade original da base (a moeda não está especificada).
 - **Mensalidade associada a churn observado:** soma descritiva das mensalidades nos registros com churn; não é perda líquida nem receita recuperável.
-- **Participação dos churners por contrato:** parte dos churners observados dentro do contrato selecionado.
+- **Participação dos churners no recorte:** fração dos churners pertencente ao segmento, preservando filtros de perfil e serviço.
+- **Diferença para taxa geral (p.p.):** distância da taxa do segmento para o recorte demográfico/serviço atual.
 
 As medidas estão em [`dax/Medidas.dax`](dax/Medidas.dax). Formate taxa e participação como percentual e cobranças com duas casas, sem atribuir símbolo de moeda enquanto a fonte não especificar a unidade.
 
-## Layout proposto no Power BI
+## Navegação e interações
 
-### Página 1 — Visão executiva
+O relatório está especificado em três páginas, com filtros sincronizados, títulos dinâmicos, seleção cruzada entre visuais, tooltip de segmento, parâmetro de campos para alternar indicadores, drill-through e botão para limpar filtros. Consulte [`docs/Interacoes_PowerBI.md`](docs/Interacoes_PowerBI.md) para o roteiro de configuração.
 
-1. Cartões: Clientes, Churners observados, Taxa de churn observada e Mensalidade média.
-2. Barras horizontais: churners observados por contrato, com taxa no tooltip.
-3. Barras: taxa por faixa de permanência, ordenada pela coluna `ordem` da dimensão.
-4. Barras: taxa e volume por forma de pagamento (usar taxa como valor e volume no tooltip).
-5. Segmentadores: contrato, forma de pagamento, serviço de internet, faixa de permanência, idosos, dependentes e fatura digital.
-6. Rodapé de contexto: “Base estática; rótulo de churn observado, sem período ou horizonte futuro”.
+1. **Visão executiva:** cartões de contexto e gráficos para volume e taxa observada.
+2. **Explorador de segmentos:** matriz contrato × permanência, dispersão com tamanho de grupo e taxa, e alternância entre volume/taxa/mensalidade.
+3. **Detalhe do segmento:** drill-through para composição de serviços, permanência e cobranças do recorte.
 
-### Página 2 — Segmentos para investigação
-
-Tabela/matriz com contrato × faixa de permanência, mostrando clientes, churners observados, taxa de churn e mensalidade média. Use formatação condicional na taxa, mas mantenha o volume visível para evitar destacar grupos pequenos sem contexto. Adicione filtros de forma de pagamento e serviço de internet.
+Os segmentadores de contrato, permanência, pagamento e internet devem sincronizar entre as páginas principais. Clique em uma barra ou célula para filtrar os outros visuais; use drill-through para abrir o segmento selecionado. Filtros para perfil e serviço ficam em um painel lateral para manter a tela limpa.
 
 ## Modelo de dados
 
@@ -50,7 +48,7 @@ flowchart LR
   T[DimPermanencia] -->|permanencia_faixa_id| F
 ```
 
-Na `DimPermanencia`, selecione a coluna `faixa_permanencia` e use **Classificar por coluna** → `ordem`. Marque `cliente_id` como não resumir. Crie uma tabela vazia chamada `Medidas` e copie as fórmulas de `dax/Medidas.dax` como medidas individuais.
+Na `DimPermanencia`, selecione a coluna `faixa_permanencia` e use **Classificar por coluna** → `ordem`. Marque `cliente_id` como não resumir. Crie uma tabela vazia chamada `Medidas` e copie as fórmulas de `dax/Medidas.dax` como medidas individuais. Para alternar métricas num mesmo gráfico, crie um **parâmetro de campos** em Modelagem e selecione Clientes, Churners observados, Taxa de churn observada e Mensalidade média.
 
 ## Como montar no Power BI Desktop
 
@@ -84,7 +82,9 @@ dashboard_churn_powerbi/
 │   ├── raw/                 # CSV original local, ignorado no Git
 │   └── model/               # CSVs gerados localmente, ignorados no Git
 ├── dax/Medidas.dax
-├── docs/dashboard_preview.png
+├── docs/
+│   ├── dashboard_preview.png
+│   └── Interacoes_PowerBI.md
 ├── scripts/prepare_data.py
 ├── theme/tema_churn.json
 ├── .gitignore

@@ -15,8 +15,10 @@ EDA em SQL/SQLite, pré-tratamento, interações com intervalos de confiança, c
 
 ### Dashboard de churn em Power BI
 
-Projeto de BI independente, com modelo dimensional para importar, medidas DAX, tema visual, scripts de preparação e preview do relatório. O arquivo `.pbix` ainda precisa ser montado no Power BI Desktop.
+Projeto de BI independente, com três páginas planejadas, filtros sincronizados, seleção cruzada, drill-through, parâmetros de campos para alternar métricas, medidas DAX, tema visual e scripts de preparação. O arquivo `.pbix` ainda precisa ser montado no Power BI Desktop.
 
 - [README e instruções do dashboard](projetos/dashboard_churn_powerbi/README.md)
 - [Preview do layout](projetos/dashboard_churn_powerbi/docs/dashboard_preview.png)
+- [Preview do explorador de segmentos](projetos/dashboard_churn_powerbi/docs/segment_explorer_preview.png)
+- [Especificação das interações](projetos/dashboard_churn_powerbi/docs/Interacoes_PowerBI.md)
 - Tecnologias: Power BI, DAX, Python e pandas

@@ -27,9 +27,50 @@ CALCULATE (
     KEEPFILTERS ( FatoClientes[churn_flag] = 1 )
 )
 
--- Use esta medida num visual cujo eixo seja DimContrato[contrato].
-Churners todos os contratos =
-CALCULATE ( [Churners observados], REMOVEFILTERS ( DimContrato ) )
+Taxa geral no recorte =
+CALCULATE (
+    [Taxa de churn observada],
+    REMOVEFILTERS ( DimContrato ),
+    REMOVEFILTERS ( DimPagamento ),
+    REMOVEFILTERS ( DimInternet ),
+    REMOVEFILTERS ( DimPermanencia )
+)
 
-Participação dos churners por contrato =
-DIVIDE ( [Churners observados], [Churners todos os contratos] )
+Diferença para taxa geral (p.p.) =
+100 * ( [Taxa de churn observada] - [Taxa geral no recorte] )
+
+Participação dos churners no recorte =
+DIVIDE (
+    [Churners observados],
+    CALCULATE (
+        [Churners observados],
+        REMOVEFILTERS ( DimContrato ),
+        REMOVEFILTERS ( DimPagamento ),
+        REMOVEFILTERS ( DimInternet ),
+        REMOVEFILTERS ( DimPermanencia )
+    )
+)
+
+Mensalidade média de churners =
+CALCULATE (
+    AVERAGE ( FatoClientes[mensalidade] ),
+    KEEPFILTERS ( FatoClientes[churn_flag] = 1 )
+)
+
+Mensalidade média sem churn observado =
+CALCULATE (
+    AVERAGE ( FatoClientes[mensalidade] ),
+    KEEPFILTERS ( FatoClientes[churn_flag] = 0 )
+)
+
+Título do contexto =
+"Contrato: " & SELECTEDVALUE ( DimContrato[contrato], "Todos" )
+    & " | Permanência: " & SELECTEDVALUE ( DimPermanencia[faixa_permanencia], "Todas" )
+    & " | Pagamento: " & SELECTEDVALUE ( DimPagamento[forma_pagamento], "Todos" )
+
+Aviso sobre amostra =
+IF (
+    [Clientes] < 30,
+    "Poucos clientes neste recorte (n < 30); interprete a taxa com cautela.",
+    BLANK ()
+)

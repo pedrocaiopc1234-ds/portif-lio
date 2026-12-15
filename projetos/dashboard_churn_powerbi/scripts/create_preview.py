@@ -94,6 +94,71 @@ def main():
     fig.text(0.045, 0.045, "Fonte: Telco Customer Churn (IBM/Kaggle). Snapshot sem data de referência ou janela futura.", fontsize=9, color="#65758B")
     fig.savefig(OUTPUT, dpi=160, facecolor=fig.get_facecolor(), bbox_inches="tight")
     plt.close(fig)
+
+    segment_fact = fact.merge(
+        pd.read_csv(MODEL / "DimContrato.csv"), on="contrato_id",
+    ).merge(pd.read_csv(MODEL / "DimPermanencia.csv"), on="permanencia_faixa_id")
+    matrix = segment_fact.pivot_table(
+        index="contrato", columns="faixa_permanencia", values="churn_flag",
+        aggfunc="mean", observed=False,
+    )
+    counts = segment_fact.pivot_table(
+        index="contrato", columns="faixa_permanencia", values="cliente_id",
+        aggfunc="nunique", observed=False,
+    )
+    scatter = segment_fact.groupby(
+        ["contrato", "faixa_permanencia"], observed=False,
+    ).agg(
+        clientes=("cliente_id", "nunique"),
+        taxa=("churn_flag", "mean"),
+        mensalidade=("mensalidade", "mean"),
+    ).reset_index()
+    page = plt.figure(figsize=(16, 9), facecolor="#F4F7FA")
+    page.text(0.045, 0.94, "CHURN | EXPLORADOR DE SEGMENTOS", fontsize=19, weight="bold", color="#17324D")
+    page.text(0.045, 0.905, "Cruze contrato, permanência e perfil mantendo taxa e volume visíveis", fontsize=10, color="#65758B")
+    page.text(0.68, 0.94, "VISÃO GERAL   |   SEGMENTOS   |   DETALHE", fontsize=9, weight="bold", color="#176B87")
+    page.text(0.045, 0.85, "Filtros sincronizados: Contrato ▾   Permanência ▾   Pagamento ▾   Internet ▾   Perfil ▾", fontsize=10, color="#176B87")
+
+    axm = page.add_axes([0.08, 0.40, 0.45, 0.37])
+    image = axm.imshow(matrix.to_numpy(dtype=float), cmap="RdYlGn_r", vmin=0, vmax=0.65, aspect="auto")
+    axm.set_xticks(range(len(matrix.columns)), matrix.columns.astype(str), rotation=10, ha="right")
+    axm.set_yticks(range(len(matrix.index)), matrix.index.astype(str))
+    axm.set_title("Taxa por contrato × permanência", loc="left", weight="bold", color="#17324D", pad=14)
+    for row in range(matrix.shape[0]):
+        for col in range(matrix.shape[1]):
+            rate = matrix.iloc[row, col]
+            count = counts.iloc[row, col]
+            if pd.notna(rate) and pd.notna(count):
+                axm.text(col, row, f"{rate:.0%}\nn={int(count)}", ha="center", va="center", fontsize=8,
+                         color="#263238" if rate < 0.48 else "white", weight="bold")
+    page.colorbar(image, ax=axm, fraction=0.045, pad=0.03, format=plt.FuncFormatter(lambda value, _: f"{value:.0%}"))
+
+    axs = page.add_axes([0.61, 0.40, 0.33, 0.37])
+    color_map = {"Mensal": "#E76F51", "Anual": "#F4A261", "Bienal": "#176B87"}
+    for contract, group in scatter.groupby("contrato", observed=False):
+        axs.scatter(group["mensalidade"], group["taxa"], s=group["clientes"] * 0.42,
+                    color=color_map.get(contract, "#2A9D8F"), alpha=0.78,
+                    edgecolors="white", linewidths=0.8, label=contract)
+        for _, row in group.iterrows():
+            axs.annotate(f"n={int(row['clientes'])}", (row["mensalidade"], row["taxa"]),
+                         xytext=(3, 4), textcoords="offset points", fontsize=7)
+    axs.set_title("Taxa × mensalidade média", loc="left", weight="bold", color="#17324D", pad=14)
+    axs.set_xlabel("Mensalidade média (unidade original)")
+    axs.set_ylabel("Taxa de churn observada")
+    axs.set_ylim(0, 0.7)
+    axs.yaxis.set_major_formatter(plt.FuncFormatter(lambda value, _: f"{value:.0%}"))
+    axs.grid(alpha=0.15)
+    axs.set_axisbelow(True)
+    axs.legend(title="Contrato", frameon=False, loc="upper right")
+
+    page.text(0.08, 0.30, "MÉTRICA DO VISUAL", fontsize=9, weight="bold", color="#65758B")
+    page.text(0.08, 0.26, "Clientes   Churners   Taxa   Mensalidade média", fontsize=12, weight="bold", color="#176B87")
+    page.text(0.08, 0.20, "Parâmetro de campos para alternar a métrica; slicers sincronizados entre páginas.", fontsize=10, color="#17324D")
+    page.text(0.08, 0.15, "Clique numa célula para filtrar os visuais. Use drill-through para abrir o detalhe do segmento.", fontsize=10, color="#17324D")
+    page.text(0.045, 0.045, "A taxa é descritiva. Células com baixo volume precisam de cautela; a base não possui datas.", fontsize=9, color="#65758B")
+    page.savefig(ROOT / "docs" / "segment_explorer_preview.png", dpi=160,
+                 facecolor=page.get_facecolor(), bbox_inches="tight")
+    plt.close(page)
     print(f"Preview salvo em {OUTPUT}")
 
 
