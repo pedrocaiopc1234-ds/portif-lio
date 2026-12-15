@@ -1,0 +1,5 @@
+data/raw/*.csv
+data/model/*.csv
+__pycache__/
+*.py[cod]
+*.pbix

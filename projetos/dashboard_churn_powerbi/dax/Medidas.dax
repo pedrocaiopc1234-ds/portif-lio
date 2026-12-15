@@ -1,0 +1,35 @@
+-- Crie a tabela vazia "Medidas" no Power BI e adicione cada expressão como medida.
+
+Clientes =
+DISTINCTCOUNT ( FatoClientes[cliente_id] )
+
+Churners observados =
+CALCULATE (
+    [Clientes],
+    KEEPFILTERS ( FatoClientes[churn_flag] = 1 )
+)
+
+Clientes sem churn observado =
+CALCULATE (
+    [Clientes],
+    KEEPFILTERS ( FatoClientes[churn_flag] = 0 )
+)
+
+Taxa de churn observada =
+DIVIDE ( [Churners observados], [Clientes] )
+
+Mensalidade média =
+AVERAGE ( FatoClientes[mensalidade] )
+
+Mensalidade associada a churn observado =
+CALCULATE (
+    SUM ( FatoClientes[mensalidade] ),
+    KEEPFILTERS ( FatoClientes[churn_flag] = 1 )
+)
+
+-- Use esta medida num visual cujo eixo seja DimContrato[contrato].
+Churners todos os contratos =
+CALCULATE ( [Churners observados], REMOVEFILTERS ( DimContrato ) )
+
+Participação dos churners por contrato =
+DIVIDE ( [Churners observados], [Churners todos os contratos] )
