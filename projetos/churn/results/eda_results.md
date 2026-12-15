@@ -188,3 +188,31 @@ Arquivo analisado: `WA_Fn-UseC_-Telco-Customer-Churn.csv`
 | Fiber optic | Yes | 866 | 196 | 22.63 | n >= 30 |
 | No | No internet service | 1526 | 113 | 7.4 | n >= 30 |
 
+## 08_business_segments.sql
+
+| dimension | segment | customers | observed_churners | churn_rate_pct | avg_monthly_charge | monthly_charges_of_observed_churners | segment_share_pct |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Contrato | Month-to-month | 3875 | 1655 | 42.71 | 66.4 | 120847.1 | 55.02 |
+| Contrato | One year | 1473 | 166 | 11.27 | 65.05 | 14118.45 | 20.91 |
+| Contrato | Two year | 1695 | 48 | 2.83 | 60.77 | 4165.3 | 24.07 |
+| Pagamento | Electronic check | 2365 | 1071 | 45.29 | 76.26 | 84288.75 | 33.58 |
+| Pagamento | Mailed check | 1612 | 308 | 19.11 | 43.92 | 16803.6 | 22.89 |
+| Pagamento | Bank transfer (automatic) | 1544 | 258 | 16.71 | 67.19 | 20091.9 | 21.92 |
+| Pagamento | Credit card (automatic) | 1522 | 232 | 15.24 | 66.51 | 17946.6 | 21.61 |
+| Permanência | 00-06 meses | 1481 | 784 | 52.94 | 54.74 | 49896.1 | 21.03 |
+| Permanência | 25-48 meses | 1594 | 325 | 20.39 | 65.93 | 27462.5 | 22.63 |
+| Permanência | 13-24 meses | 1024 | 294 | 28.71 | 61.36 | 23081.65 | 14.54 |
+| Permanência | 07-12 meses | 705 | 253 | 35.89 | 58.95 | 19058.15 | 10.01 |
+| Permanência | 49+ meses | 2239 | 213 | 9.51 | 73.95 | 19632.45 | 31.79 |
+
+## 09_total_charges_sensitivity.sql
+
+| scenario | customers | observed_churners | churn_rate_pct | zero_total_charges |
+| --- | --- | --- | --- | --- |
+| Base completa (vazios tratados como zero) | 7043 | 1869 | 26.54 | 11 |
+| Excluindo registros com TotalCharges originalmente vazio | 7032 | 1869 | 26.58 | 0 |
+
+| group_name | customers | observed_churners | churn_rate_pct | min_tenure_months | max_tenure_months |
+| --- | --- | --- | --- | --- | --- |
+| Registros com TotalCharges originalmente vazio | 11 | 0 | 0.0 | 0 | 0 |
+

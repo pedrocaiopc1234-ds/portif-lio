@@ -54,7 +54,7 @@ def main():
         connection.executescript((SQL_DIR / "00_schema.sql").read_text(encoding="utf-8"))
         import_csv(connection)
 
-        for filename in sorted(SQL_DIR.glob("0[1-7]_*.sql")):
+        for filename in sorted(SQL_DIR.glob("0[1-9]_*.sql")):
             report.extend([f"## {filename.name}", ""])
             sql_text = filename.read_text(encoding="utf-8")
             for statement in statements(sql_text):

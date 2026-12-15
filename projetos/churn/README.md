@@ -34,6 +34,30 @@ A análise foi executada sobre **7.043 clientes**. O alvo está moderadamente de
 
 As diferenças são associações observadas nesta amostra. Por exemplo, clientes com contrato mensal apresentam uma taxa maior de churn, mas os dados não provam que o tipo de contrato, isoladamente, cause cancelamentos. Contrato, permanência, preço e serviços podem estar relacionados entre si.
 
+## Leitura para decisão de negócio
+
+A consulta [`sql/08_business_segments.sql`](sql/08_business_segments.sql) cria uma tabela agregada que pode alimentar Power BI ou outra ferramenta de BI. Ela combina quantidade de clientes, churners observados, taxa de churn, cobrança mensal média e cobrança mensal associada aos churners por contrato, forma de pagamento e faixa de permanência. A tabela permite comparar **volume e taxa em conjunto**: um segmento pequeno com taxa alta pode ter menor alcance do que um segmento grande com taxa intermediária.
+
+Na base, clientes com contrato mensal somam 1.655 churners observados, 55,02% de todos os churners. A faixa de permanência de até seis meses tem a maior taxa observada (52,94%) e 784 churners. Esses achados sugerem investigar onboarding e experiência inicial e avaliar uma ação para contratos mensais. São hipóteses para priorização e teste, não efeitos causais demonstrados. A soma de cobranças mensais de quem cancelou é apenas descritiva; não equivale à receita recuperável nem ao valor que uma campanha salvaria.
+
+### Indicadores recomendados para um dashboard
+
+| Indicador | Definição proposta | Uso |
+|---|---|---|
+| Clientes | Contagem distinta de `customer_id` | Contexto do recorte selecionado |
+| Churners observados | Contagem de `churn_flag = 1` | Volume de cancelamentos no arquivo |
+| Taxa de churn observada | Churners / clientes | Comparação de segmentos; tendência só com dados datados |
+| Churn por segmento | Taxa e volume por contrato, pagamento e permanência | Evita priorizar só pela taxa ou pelo tamanho |
+| Mensalidade média | Média de `monthly_charges` | Contexto do valor contratual; não é margem |
+| Alertas do modelo | Contagem de registros acima do limiar | Dimensionar esforço, após validação operacional |
+| Precision e recall | TP/(TP+FP) e TP/(TP+FN) | Acompanhar qualidade dos alertas e cobertura |
+
+Os dados atuais não têm período; portanto, não apresente a taxa como série temporal nem como KPI mensal operacional. A saída SQL pode ser carregada no Power BI como tabela agregada. Documente filtros e denominadores e implemente medidas DAX para os KPIs, sem somar taxas pré-calculadas.
+
+### Sensibilidade aos valores vazios de `TotalCharges`
+
+A consulta [`sql/09_total_charges_sensitivity.sql`](sql/09_total_charges_sensitivity.sql) compara manter os 11 vazios como zero com excluir os registros. Todos pertencem a clientes com permanência zero e nenhum tem churn observado. A taxa geral passa de 26,54% para 26,58% ao excluir esses registros; o número de churners permanece 1.869. A decisão tem impacto pequeno sobre a prevalência geral, mas isso não substitui sensibilidade das métricas do modelo. O tratamento continua sendo uma hipótese explícita.
+
 ## Correlações e redundância
 
 As correlações de Pearson foram calculadas em SQL. Ao comparar o alvo binário (Yes = 1, No = 0) com variáveis numéricas, o coeficiente corresponde à associação ponto-bisserial.
@@ -125,6 +149,9 @@ Na partição de validação, o limiar **0,165** maximizou F2: recall **0,893**,
 | PR-AUC (average precision) | 0,630 | 0,585–0,682 |
 | ROC-AUC | 0,842 | — |
 | Balanced accuracy | 0,748 | — |
+| Brier score (menor é melhor) | 0,138 | 0,129–0,147 |
+
+O relatório reproduzível também inclui Brier score e curva de calibração para avaliar as probabilidades. Isso complementa as métricas de ordenação e classificação, mas não torna os resultados válidos para períodos futuros: a avaliação continua baseada em uma divisão aleatória da fotografia estática.
 
 Na matriz de confusão, o teste contém **336 verdadeiros positivos**, **38 falsos negativos**, **416 falsos positivos** e **619 verdadeiros negativos**. Assim, o classificador encontra cerca de 90% dos churners observados, porém menos da metade dos alertas corresponde a churners. O volume de falsos positivos pode tornar uma campanha de retenção cara; é necessário conhecer o orçamento e os custos de cada tipo de erro para escolher uma política.
 
@@ -184,7 +211,9 @@ A tabela bruta permanece intacta. O tratamento de `TotalCharges` é uma hipótes
 │   ├── 04_redundancy_checks.sql
 │   ├── 05_preprocessing.sql
 │   ├── 06_visualization_queries.sql
-│   └── 07_uncertainty_and_interactions.sql
+│   ├── 07_uncertainty_and_interactions.sql
+│   ├── 08_business_segments.sql
+│   └── 09_total_charges_sensitivity.sql
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -224,10 +253,10 @@ O primeiro comando cria `churn.db` e atualiza `results/eda_results.md`. O segund
 
 ## Etapas concluídas
 
-- EDA em SQL ampliada com ICs de taxas e análises de interação.
+- EDA em SQL ampliada com ICs de taxas, análises de interação, segmentos para BI e sensibilidade aos valores vazios.
 - Limite temporal documentado: classificação retrospectiva do rótulo, sem alegar previsão operacional futura.
 - Divisão estratificada em treino/validação/teste e comparação entre regressão logística, árvore, Random Forest e HistGradientBoosting.
-- Recall priorizado via F2 e ajuste do limiar na validação separada; precision, F1, PR-AUC, ROC-AUC, balanced accuracy e ICs também reportados.
+- Recall priorizado via F2 e ajuste do limiar na validação separada; precision, F1, PR-AUC, ROC-AUC, balanced accuracy, Brier score, calibração e ICs também reportados.
 - Tuning por CV restrito ao treino e uso único do teste final para a avaliação congelada.
 
-**Status:** cinco etapas executadas e documentadas. As limitações de point-in-time, sensibilidade aos 11 valores de cobrança vazios e ausência de custos de retenção impedem interpretar este benchmark como política de churn pronta para produção.
+**Status:** projeto ampliado com artefatos para análise de negócio e avaliação de calibração. A sensibilidade executada compara apenas o efeito dos 11 registros sobre a prevalência; ainda falta comparar a performance do modelo sob tratamentos alternativos. As limitações point-in-time e a ausência de custos/limite de capacidade impedem interpretar este benchmark como previsão futura ou política pronta para produção.

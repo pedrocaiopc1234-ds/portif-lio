@@ -17,6 +17,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     average_precision_score,
     balanced_accuracy_score,
+    brier_score_loss,
     confusion_matrix,
     f1_score,
     fbeta_score,
@@ -24,6 +25,7 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
 )
+from sklearn.calibration import calibration_curve
 from sklearn.model_selection import (
     RandomizedSearchCV,
     StratifiedKFold,
@@ -88,6 +90,7 @@ def score_metrics(y_true, probability, threshold):
         "balanced_accuracy": balanced_accuracy_score(y_true, prediction),
         "average_precision": average_precision_score(y_true, probability),
         "roc_auc": roc_auc_score(y_true, probability),
+        "brier_score": brier_score_loss(y_true, probability),
         "tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp),
     }
 
@@ -113,7 +116,7 @@ def stratified_bootstrap(y_true, probability, threshold, iterations=1000):
     negative = np.flatnonzero(y_array == 0)
     positive = np.flatnonzero(y_array == 1)
     rng = np.random.default_rng(SEED)
-    samples = {key: [] for key in ("precision", "recall", "f1", "f2", "average_precision")}
+    samples = {key: [] for key in ("precision", "recall", "f1", "f2", "average_precision", "brier_score")}
     for _ in range(iterations):
         index = np.concatenate([
             rng.choice(negative, size=len(negative), replace=True),
@@ -121,7 +124,7 @@ def stratified_bootstrap(y_true, probability, threshold, iterations=1000):
         ])
         metrics = score_metrics(y_array[index], prob_array[index], threshold)
         for key in samples:
-            samples[key].append(metrics[key] if key != "average_precision" else average_precision_score(y_array[index], prob_array[index]))
+            samples[key].append(metrics[key])
     return {key: [float(np.percentile(values, 2.5)), float(np.percentile(values, 97.5))]
             for key, values in samples.items()}
 
@@ -201,7 +204,7 @@ def markdown_table(frame, columns, formats=None):
     return "\n".join(lines)
 
 
-def write_plots(comparison, threshold_points, final_metrics):
+def write_plots(comparison, threshold_points, final_metrics, y_test, test_probability):
     FIGURES.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({"font.family": "DejaVu Sans", "figure.facecolor": "white", "axes.facecolor": "white"})
     ink, blue, orange, green = "#263238", "#246B8E", "#E67E50", "#3B8F75"
@@ -244,6 +247,21 @@ def write_plots(comparison, threshold_points, final_metrics):
     ax.set_yticks([0, 1], ["Real sem churn", "Real churn"])
     ax.set_title("Matriz de confusão — teste final", loc="left", color=ink, weight="bold")
     fig.savefig(FIGURES / "final_test_confusion_matrix.png", dpi=180, bbox_inches="tight")
+    plt.close(fig)
+
+    observed_rate, mean_probability = calibration_curve(
+        y_test, test_probability, n_bins=10, strategy="quantile",
+    )
+    fig, ax = plt.subplots(figsize=(6.5, 5.5), constrained_layout=True)
+    ax.plot([0, 1], [0, 1], linestyle="--", color="#7b858b", label="Calibração perfeita")
+    ax.plot(mean_probability, observed_rate, marker="o", color=blue, linewidth=2,
+            label="Regressão logística")
+    ax.set(xlim=(0, 1), ylim=(0, 1), xlabel="Probabilidade média prevista",
+           ylabel="Fração observada de churn")
+    ax.set_title("Calibração das probabilidades — teste final", loc="left", color=ink, weight="bold")
+    ax.legend(frameon=False)
+    ax.grid(alpha=0.2)
+    fig.savefig(FIGURES / "final_test_calibration.png", dpi=180, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -350,7 +368,7 @@ def main():
         for metric, bounds in intervals.items()
     ]).to_csv(RESULTS / "final_test_bootstrap_intervals.csv", index=False)
 
-    write_plots(comparison, curve, final_metrics)
+    write_plots(comparison, curve, final_metrics, y_test, test_probability)
     report = [
         "# Modelagem de churn — comparação, ajuste e avaliação",
         "",
@@ -404,6 +422,10 @@ def main():
         ]), ["metric", "lower_95", "upper_95"], {"lower_95": "{:.3f}", "upper_95": "{:.3f}"}),
         "",
         "![Matriz de confusão do teste final](figures/final_test_confusion_matrix.png)",
+        "",
+        f"Brier score no teste: **{test_metrics['brier_score']:.3f}** (menor é melhor; mede erro quadrático das probabilidades).",
+        "",
+        "![Curva de calibração das probabilidades no teste final](figures/final_test_calibration.png)",
         "",
         "## Interpretação e limites",
         "",

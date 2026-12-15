@@ -52,8 +52,13 @@ ICs percentis com reamostragem estratificada por classe (1.000 réplicas), mante
 | f1 | 0.575 | 0.619 |
 | f2 | 0.723 | 0.771 |
 | average_precision | 0.585 | 0.682 |
+| brier_score | 0.129 | 0.147 |
 
 ![Matriz de confusão do teste final](figures/final_test_confusion_matrix.png)
+
+Brier score no teste: **0.138** (menor é melhor; mede erro quadrático das probabilidades).
+
+![Curva de calibração das probabilidades no teste final](figures/final_test_calibration.png)
 
 ## Interpretação e limites
 
