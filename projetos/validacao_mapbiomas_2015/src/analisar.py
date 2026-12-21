@@ -29,6 +29,12 @@ def calcular(d):
         'n_referencia':linhas.values, 'n_mapa':colunas.values, 'acertos':tp.values,
         'acuracia_produtor':produtor.values, 'acuracia_usuario':usuario.values,
         'erro_omissao':1-produtor.values, 'erro_comissao':1-usuario.values, 'f1':f1.values})
+    metricas['precision'] = metricas.acuracia_usuario
+    metricas['recall'] = metricas.acuracia_produtor
+    negativos = len(d) - linhas
+    fpr = (colunas - tp) / negativos.replace(0, np.nan)
+    metricas['fpr_rotulo'] = fpr.values
+    metricas['auc_roc_rotulo'] = ((1 + produtor - fpr) / 2).values
     return matriz, metricas
 
 
@@ -53,6 +59,14 @@ def main():
     matriz, metricas = calcular(d)
     matriz.to_csv(resultados/'matriz_confusao.csv')
     metricas.to_csv(resultados/'metricas_classes.csv', index=False, float_format='%.8f')
+    medias = []
+    for metrica in ['precision','recall','f1']:
+        valores = metricas[metrica]
+        validos = valores.notna()
+        medias.append({'metrica':metrica,'macro':valores[validos].mean(),
+            'ponderada_referencia':np.average(valores[validos],weights=metricas.n_referencia[validos]),
+            'micro':np.trace(matriz)/len(d),'classes_definidas':int(validos.sum())})
+    pd.DataFrame(medias).to_csv(resultados/'medias_metricas.csv',index=False,float_format='%.8f')
     d = d.assign(acerto=d.reference.eq(d.classification))
     biomas = d.groupby('BIOMA', dropna=False).acerto.agg(n='size', acertos='sum', acuracia='mean')
     biomas.to_csv(resultados/'metricas_biomas.csv', float_format='%.8f')
@@ -81,6 +95,17 @@ def main():
     ax.invert_yaxis(); ax.set_xlim(0,1.03); ax.set_xlabel('Acurácia'); ax.set_title('Acurácia por classe · 2015',pad=34)
     ax.legend(loc='lower center',bbox_to_anchor=(.5,1.0),ncol=2)
     fig.tight_layout(); fig.savefig(figuras/'acuracia_classes.png',dpi=160); plt.close(fig)
+    fig, ax = plt.subplots(figsize=(8,5))
+    for classe in [3,4,15,25,30]:
+        r = metricas.loc[metricas.classe.eq(classe)].iloc[0]
+        if pd.notna(r.auc_roc_rotulo):
+            ax.plot([0,r.fpr_rotulo,1],[0,r.recall,1],marker='o',markersize=3,
+                    label=f'{classe} · AUC {r.auc_roc_rotulo:.3f}')
+    ax.plot([0,1],[0,1],'--',color='gray',label='Referência aleatória')
+    ax.set(xlabel='Taxa de falsos positivos',ylabel='Taxa de verdadeiros positivos',
+           title='ROC de rótulos binários · um contra os demais',xlim=(0,1),ylim=(0,1.02))
+    ax.legend(loc='lower right'); fig.tight_layout()
+    fig.savefig(figuras/'roc_rotulos.png',dpi=160); plt.close(fig)
     fig, ax = plt.subplots(figsize=(8,4.5))
     b = biomas.sort_values('acuracia')
     ax.barh(b.index,b.acuracia,color='#167a72'); ax.set_xlim(0,1.1)

@@ -21,6 +21,8 @@ A comparação entre grupos é descritiva. A ausência da marca não comprova in
 - [Versão em PDF do relatório](relatorio_revisado.pdf).
 - [Matriz de confusão](resultados/matriz_confusao.csv) com referência nas linhas e mapa nas colunas.
 - [Métricas por classe](resultados/metricas_classes.csv) com suportes, acurácias, erros e F1.
+- [Médias macro, ponderada e micro](resultados/medias_metricas.csv) de precision, recall e F1.
+- [ROC com rótulos binários](figuras/roc_rotulos.png) e AUC por classe na tabela de métricas. A curva usa a classe final como indicador binário e possui um único ponto operacional intermediário.
 - [Resultados por bioma](resultados/metricas_biomas.csv), [concordância dos intérpretes](resultados/metricas_concordancia.csv) e [sensibilidade à marca de treinamento](resultados/sensibilidade_treinamento.csv).
 - [Matriz normalizada](figuras/matriz_normalizada.png) e [comparação entre biomas](figuras/acuracia_biomas.png).
 
@@ -44,6 +46,8 @@ Execute os comandos na pasta deste projeto. O script lê a primeira planilha do 
 ## Escopo
 
 O projeto avalia os rótulos de mapa fornecidos. Não há imagens espectrais nem código de treinamento do Random Forest no arquivo recebido. A validação de transições entre anos exige dados pareados de pelo menos dois anos. Consulte o relatório para as limitações do desenho amostral e da interpretação.
+
+Precision corresponde à acurácia do usuário e recall à acurácia do produtor. A ROC com rótulos não substitui uma curva calculada com escores contínuos do classificador.
 
 ## Fontes
 

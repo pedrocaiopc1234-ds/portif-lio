@@ -68,7 +68,9 @@ def main():
                 rows.append(lines[i].strip()); i += 1
             cells = [[Paragraph(inline(c.strip()),styles['Celula']) for c in r.strip('|').split('|')]
                      for r in rows if not re.fullmatch(r'[| :\-]+',r)]
-            table = Table(cells,colWidths=[3.6*cm,3.5*cm,9.7*cm],repeatRows=1,hAlign='LEFT')
+            widths = ([3.6*cm,3.5*cm,9.7*cm] if len(cells[0]) == 3 else
+                      [16.8*cm/len(cells[0])]*len(cells[0]))
+            table = Table(cells,colWidths=widths,repeatRows=1,hAlign='LEFT')
             table.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#dcece9')),
                 ('VALIGN',(0,0),(-1,-1),'TOP'),('LINEBELOW',(0,0),(-1,0),.6,colors.HexColor('#167a72')),
                 ('BOTTOMPADDING',(0,0),(-1,-1),5),('TOPPADDING',(0,0),(-1,-1),5)]))

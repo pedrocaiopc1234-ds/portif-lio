@@ -1,0 +1,4 @@
+metrica,macro,ponderada_referencia,micro,classes_definidas
+precision,0.66561043,0.82660468,0.80190813,19
+recall,0.54388241,0.80190813,0.80190813,18
+f1,0.54915238,0.81133746,0.80190813,19

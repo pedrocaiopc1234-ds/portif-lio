@@ -33,6 +33,8 @@ Foi construída uma matriz de confusão de contagens, com **referência nas linh
 | Erro de comissão | 1 − acurácia do usuário | Fração dos registros mapeados para a classe que pertence a outra |
 | F1 | 2D(i) / (R(i) + M(i)) | Média harmônica das duas acurácias quando definidas |
 
+Na terminologia de classificação, **precision** equivale à acurácia do usuário e **recall** à acurácia do produtor. Para cada classe, os demais códigos são tratados como negativos na análise um contra os demais. O F1 combina precision e recall. A curva ROC relaciona a taxa de verdadeiros positivos (recall) à taxa de falsos positivos em diferentes limiares. O arquivo contém apenas a classe final do mapa, sem escores de cada classe. Por isso, a ROC apresentada usa o indicador binário da classe prevista e possui somente um ponto operacional intermediário. Sua AUC resume esse indicador e não mede a capacidade de ordenação dos escores do classificador.
+
 Quando um denominador é zero, a métrica correspondente fica indefinida e é exportada em branco. Os resultados são calculados sem pesos. O MapBiomas descreve uma amostragem estratificada. As colunas de probabilidade e peso do arquivo não trazem documentação suficiente para reconstruir com segurança as probabilidades de inclusão e o estimador de área. Portanto, as proporções apresentadas descrevem os pontos analisados. Não são estimativas de área ou de acurácia populacional corrigidas pelo desenho.
 
 ## 4. Resultados
@@ -53,7 +55,47 @@ As maiores confusões em contagem incluem referência 15 mapeada como 4 (1.823 p
 
 Cada linha da figura representa a distribuição das classes do mapa dentro da classe de referência. A linha da classe 21 não tem suporte de referência e aparece zerada apenas para visualização.
 
-### 4.2 Biomas e concordância
+### 4.2 Precision, recall, F1 e ROC
+
+As métricas abaixo foram recalculadas para todas as classes. A AUC ROC usa rótulos binários e ligação linear entre os pontos (0,0), (FPR, recall) e (1,1). Nesse caso, AUC = (1 + recall − FPR) / 2. A taxa FPR é a fração dos negativos de referência atribuída à classe pelo mapa. A classe 21 não tem positivos de referência e sua AUC e seu recall são indefinidos.
+
+As médias macro dão o mesmo peso a cada classe com métrica definida. As médias ponderadas usam o suporte de referência. A média micro agrega as contagens antes do cálculo e, neste problema de uma classe por registro, coincide com a acurácia global.
+
+| Classe | Ref. | Precision | Recall | F1 | AUC¹ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 3 | 34132 | 89,48% | 93,44% | 91,42% | 0,930 |
+| 4 | 10345 | 65,14% | 71,38% | 68,11% | 0,830 |
+| 5 | 121 | 52,66% | 73,55% | 61,38% | 0,867 |
+| 9 | 1380 | 85,46% | 62,61% | 72,27% | 0,812 |
+| 11 | 373 | 68,14% | 61,93% | 64,89% | 0,809 |
+| 12 | 4034 | 52,98% | 54,66% | 53,81% | 0,761 |
+| 13 | 2497 | 85,76% | 62,72% | 72,45% | 0,812 |
+| 15 | 23040 | 86,42% | 74,54% | 80,05% | 0,851 |
+| 19 | 5339 | 78,25% | 77,84% | 78,05% | 0,882 |
+| 20 | 1323 | 87,89% | 72,94% | 79,72% | 0,864 |
+| 21 | 0 | 0,00% | — | 0,00% | — |
+| 23 | 55 | 73,47% | 65,45% | 69,23% | 0,827 |
+| 24 | 562 | 91,63% | 66,19% | 76,86% | 0,831 |
+| 25 | 194 | 5,68% | 2,58% | 3,55% | 0,512 |
+| 29 | 118 | 52,27% | 19,49% | 28,40% | 0,597 |
+| 30 | 26 | 100,00% | 3,85% | 7,41% | 0,519 |
+| 31 | 6 | 100,00% | 33,33% | 50,00% | 0,667 |
+| 32 | 2 | 0,00% | 0,00% | 0,00% | 0,500 |
+| 33 | 1353 | 89,42% | 82,48% | 85,81% | 0,912 |
+
+¹ AUC calculada com rótulos binários. O traço indica valor indefinido.
+
+| Métrica | Macro | Ponderada | Micro |
+| --- | ---: | ---: | ---: |
+| precision | 66,56% | 82,66% | 80,19% |
+| recall | 54,39% | 80,19% | 80,19% |
+| f1 | 54,92% | 81,13% | 80,19% |
+
+![ROC de rótulos para classes selecionadas](figuras/roc_rotulos.png)
+
+Para avaliar a ROC do classificador em vários limiares reais, seriam necessárias as probabilidades ou os escores por classe para cada ponto. As colunas de probabilidade amostral do arquivo não identificam esses escores.
+
+### 4.3 Biomas e concordância
 
 As acurácias amostrais variaram de 65,87% no Pantanal a 93,09% na Amazônia. A composição de classes e o tamanho da amostra diferem entre biomas. Uma comparação causal do desempenho exigiria controlar essas diferenças.
 
@@ -61,7 +103,7 @@ As acurácias amostrais variaram de 65,87% no Pantanal a 93,09% na Amazônia. A 
 
 A acurácia foi de 40,68%, 58,32% e 89,32% nos grupos `COUNT` 1, 2 e 3. A associação é compatível com maior dificuldade nos pontos de menor concordância, mas não estabelece causalidade. A própria referência pode conter incerteza.
 
-### 4.3 Sensibilidade à marca de treinamento
+### 4.4 Sensibilidade à marca de treinamento
 
 Os 9.957 pontos marcados como treinamento tiveram 9.068 acertos (91,07%). Nos 74.943 pontos sem a marca ocorreram 59.014 acertos (78,75%). A diferença alerta para possível sobreposição entre treinamento e avaliação. Não foi fornecido o conjunto efetivamente usado no ajuste do classificador, e a ausência da marca não garante independência. Os grupos também podem ter composições diferentes.
 
