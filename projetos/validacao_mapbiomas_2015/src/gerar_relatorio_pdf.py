@@ -34,6 +34,7 @@ def inline(text):
     text = escape(text)
     text = re.sub(r'\[([^\]]+)\]\((https?://[^)]+)\)',r'<link href="\2" color="#167a72">\1</link>',text)
     text = re.sub(r'\*\*(.+?)\*\*',r'<b>\1</b>',text)
+    text = re.sub(r'\*([^*]+)\*',r'<i>\1</i>',text)
     text = re.sub(r'\x60([^\x60]+)\x60',r'\1',text)
     return text
 

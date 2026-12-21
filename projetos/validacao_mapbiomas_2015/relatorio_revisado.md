@@ -107,19 +107,7 @@ A acurácia foi de 40,68%, 58,32% e 89,32% nos grupos `COUNT` 1, 2 e 3. A associ
 
 Os 9.957 pontos marcados como treinamento tiveram 9.068 acertos (91,07%). Nos 74.943 pontos sem a marca ocorreram 59.014 acertos (78,75%). A diferença alerta para possível sobreposição entre treinamento e avaliação. Não foi fornecido o conjunto efetivamente usado no ajuste do classificador, e a ausência da marca não garante independência. Os grupos também podem ter composições diferentes.
 
-## 5. Probabilidade condicional e transições
-
-Se R(i) denota o evento de a referência pertencer à classe i e M(i) o evento de o mapa atribuir essa classe, o teorema de Bayes estabelece
-
-**P(R(i) | M(i)) = P(M(i) | R(i)) × P(R(i)) / P(M(i)).**
-
-Na matriz amostral, P(R(i) | M(i)) corresponde à acurácia do usuário e P(M(i) | R(i)) à acurácia do produtor. As probabilidades aqui são proporções na amostra. A identidade é válida quando P(M(i)) é positiva.
-
-No exemplo didático do relatório original, os valores são 810, 10, 90 e 90, com linhas do mapa e colunas da referência. A acurácia global é 90%. Para a classe A, a acurácia do produtor é 810/900 = 90% e a do usuário é 810/820 = 98,78%. Para B, os valores são 90/100 = 90% e 90/180 = 50%. O erro de comissão de A é 1,22%.
-
-Uma transição de A para B exige observar a mesma unidade em dois anos. A quantidade P(transição de referência de A para B | transição do mapa de A para B) pode ser estimada com uma tabela conjunta de classes de referência e do mapa em ambos os anos. Uma matriz de 2015 não identifica essa probabilidade. Estimar transições combinando matrizes anuais exigiria hipóteses adicionais sobre a dependência temporal dos erros e sobre a distribuição conjunta das classes.
-
-## 6. Revisões realizadas
+## 5. Revisões realizadas
 
 - Corrigidas a identificação dos denominadores de produtor e usuário e a interpretação de omissão e comissão.
 - Corrigido o exemplo numérico e a aritmética dos complementos.
@@ -129,9 +117,35 @@ Uma transição de A para B exige observar a mesma unidade em dois anos. A quant
 - Revisada a redação, a ortografia e a organização do texto.
 - Limitada a conclusão sobre transições ao que os dados permitem demonstrar.
 
-## 7. Conclusão
+## 6. Conclusão
 
 O mapa concorda com a referência em 80,19% dos pontos fornecidos. A avaliação por classe mostra erros relevantes que a média global oculta. Para uma avaliação inferencial do território, são necessários o desenho amostral e os pesos apropriados. Para validar transições, devem ser obtidos rótulos pareados de 2015 e 2016. Uma avaliação independente também requer confirmar a separação entre pontos de treinamento e validação.
+
+## 7. Análise de transições de uso e cobertura da terra pelo teorema de Bayes
+
+### 7.1 Relação entre Bayes e a matriz de confusão
+
+Se R(i) denota o evento de a referência pertencer à classe i e M(i) o evento de o mapa atribuir essa classe, o teorema de Bayes estabelece
+
+**P(R(i) | M(i)) = P(M(i) | R(i)) × P(R(i)) / P(M(i)).**
+
+Na matriz amostral, P(R(i) | M(i)) corresponde à acurácia do usuário e P(M(i) | R(i)) à acurácia do produtor. As probabilidades aqui são proporções na amostra. A identidade é válida quando P(M(i)) é positiva.
+
+No exemplo didático do relatório original, os valores são 810, 10, 90 e 90, com linhas do mapa e colunas da referência. A acurácia global é 90%. Para a classe A, a acurácia do produtor é 810/900 = 90% e a do usuário é 810/820 = 98,78%. Para B, os valores são 90/100 = 90% e 90/180 = 50%. O erro de comissão de A é 1,22%.
+
+### 7.2 Probabilidade de uma transição real
+
+Considere uma transição de formação florestal em 2015 para pastagem em 2016. Seja R(T) o evento de essa transição ocorrer na referência e M(T) o evento de ela ser indicada pelo mapa. A confiabilidade da transição mapeada é
+
+**P(R(T) | M(T)) = P(M(T) | R(T)) × P(R(T)) / P(M(T)).**
+
+Para estimar essa quantidade diretamente, é preciso comparar referência e mapa na mesma unidade em ambos os anos. O numerador da estimativa por contagem é o número de unidades em que a transição aparece na referência e no mapa. O denominador é o número de unidades em que ela aparece no mapa.
+
+Como ilustração hipotética, suponha 1.000 unidades, das quais 100 apresentam a transição na referência. Se o mapa identifica 90 dessas 100 e indica a transição incorretamente em 90 das outras 900, ele sinaliza 180 unidades. A probabilidade condicional amostral é 90/180 = 50%, apesar da sensibilidade de 90%. Esses números ilustram a influência da frequência da transição e não são resultados observados para 2015–2016.
+
+### 7.3 Limites da estimativa
+
+Uma matriz de 2015 isolada não identifica a probabilidade de uma transição entre 2015 e 2016. Combinar matrizes anuais exigiria hipóteses adicionais sobre a dependência temporal dos erros e sobre a distribuição conjunta das classes. O procedimento preferível é construir uma tabela conjunta com os rótulos dos dois anos e aplicar o desenho amostral adequado à população de interesse.
 
 ## Referências
 
