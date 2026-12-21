@@ -75,7 +75,7 @@ Na matriz amostral, P(R(i) | M(i)) corresponde à acurácia do usuário e P(M(i)
 
 No exemplo didático do relatório original, os valores são 810, 10, 90 e 90, com linhas do mapa e colunas da referência. A acurácia global é 90%. Para a classe A, a acurácia do produtor é 810/900 = 90% e a do usuário é 810/820 = 98,78%. Para B, os valores são 90/100 = 90% e 90/180 = 50%. O erro de comissão de A é 1,22%.
 
-Uma transição A→B exige observar a mesma unidade em dois anos. A quantidade P(transição de referência A→B | transição do mapa A→B) pode ser estimada com uma tabela conjunta de classes de referência e do mapa em ambos os anos. Uma matriz de 2015 não identifica essa probabilidade. Estimar transições combinando matrizes anuais exigiria hipóteses adicionais sobre a dependência temporal dos erros e sobre a distribuição conjunta das classes.
+Uma transição de A para B exige observar a mesma unidade em dois anos. A quantidade P(transição de referência de A para B | transição do mapa de A para B) pode ser estimada com uma tabela conjunta de classes de referência e do mapa em ambos os anos. Uma matriz de 2015 não identifica essa probabilidade. Estimar transições combinando matrizes anuais exigiria hipóteses adicionais sobre a dependência temporal dos erros e sobre a distribuição conjunta das classes.
 
 ## 6. Revisões realizadas
 
