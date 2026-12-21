@@ -22,3 +22,11 @@ Projeto de BI independente, com três páginas planejadas, filtros sincronizados
 - [Preview do explorador de segmentos](projetos/dashboard_churn_powerbi/docs/segment_explorer_preview.png)
 - [Especificação das interações](projetos/dashboard_churn_powerbi/docs/Interacoes_PowerBI.md)
 - Tecnologias: Power BI, DAX, Python e pandas
+
+### Avaliação de acurácia do MapBiomas · 2015
+
+Reprodução da iniciação científica com matriz de confusão, métricas por classe e bioma, revisão estatística e relatório científico em PDF.
+
+- [Projeto e instruções](projetos/validacao_mapbiomas_2015/README.md)
+- [Relatório revisado](projetos/validacao_mapbiomas_2015/relatorio_revisado.pdf)
+- Tecnologias: Python, pandas, NumPy e Matplotlib

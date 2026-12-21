@@ -1,0 +1,4 @@
+grupo,n,acertos,acuracia
+todos,84900,68082,0.80190813
+marcados_treinamento,9957,9068,0.91071608
+sem_marca_treinamento,74943,59014,0.78745180
